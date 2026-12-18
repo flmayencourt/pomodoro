@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Focus Pomodoro</title>
+
+  <!-- PWA & iOS -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pomodoro" />
+  <meta name="theme-color" content="#111216" />
+
+  <link rel="stylesheet" href="./css/theme.css" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body data-phase="focus">
+  <div id="toast" class="toast"></div>
+
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Focus Pomodoro</span>
+      </div>
+      <button id="theme-toggle" class="icon-btn" aria-label="Changer de thème">🌙</button>
+    </header>
+
+    <!-- ONGLET 1 : MINUTEUR -->
+    <main id="view-timer" class="view active">
+      <div class="phase-pills">
+        <button class="phase-pill active" data-phase="focus">Focus</button>
+        <button class="phase-pill" data-phase="short">Pause courte</button>
+        <button class="phase-pill" data-phase="long">Pause longue</button>
+      </div>
+
+      <section class="card timer-stage">
+        <div class="ring-wrapper">
+          <svg class="ring-svg" viewBox="0 0 260 260">
+            <circle class="ring-track" cx="130" cy="130" r="116"></circle>
+            <circle id="ring-progress" class="ring-progress" cx="130" cy="130" r="116"></circle>
+          </svg>
+          <div class="timer-center">
+            <div id="phase-label" class="timer-phase-label">Concentration</div>
+            <div id="timer-digits" class="timer-digits">25:00</div>
+            <div id="cycle-dots" class="cycle-dots"></div>
+          </div>
+        </div>
+
+        <div class="tag-row">
+          <select id="session-tag" class="tag-select" aria-label="Catégorie">
+            <option value="Travail">💼 Travail</option>
+            <option value="Révisions">📚 Révisions</option>
+            <option value="Projet perso">🛠️ Projet perso</option>
+            <option value="Lecture">📖 Lecture</option>
+          </select>
+        </div>
+
+        <div class="controls">
+          <button id="btn-stop" class="btn btn-secondary">Stop</button>
+          <button id="btn-start-pause" class="btn btn-primary">Démarrer</button>
+          <button id="btn-skip" class="btn btn-secondary" aria-label="Phase suivante">⏭</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">Pensées parasites</div>
+        <textarea id="notes-input" class="notes-box" placeholder="Une idée hors sujet ? Note-la vite ici pour y revenir en pause..."></textarea>
+      </section>
+    </main>
+
+    <!-- ONGLET 2 : PROGRESSION -->
+    <section id="view-stats" class="view">
+      <div class="card">
+        <div class="level-header">
+          <span id="stat-level" class="level-name">Niveau 1</span>
+          <span id="stat-title" class="level-title">Apprenti Focus</span>
+        </div>
+        <div class="xp-bar">
+          <div id="stat-xp-fill" class="xp-bar-fill" style="width: 0%"></div>
+        </div>
+        <div class="xp-meta">
+          <span id="stat-xp-text">0 / 100 XP</span>
+          <span id="stat-xp-total">Total : 0 XP</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div id="stat-streak" class="stat-value">0 j</div>
+          <div class="stat-label">🔥 Série active</div>
+        </div>
+        <div class="stat-card">
+          <div id="stat-best-streak" class="stat-value">0 j</div>
+          <div class="stat-label">🏆 Meilleure</div>
+        </div>
+        <div class="stat-card">
+          <div id="stat-hours" class="stat-value">0 h</div>
+          <div class="stat-label">⏱️ Focus total</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Activité (12 dernières semaines)</div>
+        <div id="heatmap" class="heatmap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Badges</div>
+        <div id="badges-grid" class="badges-grid"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 3 : PLANIFIER -->
+    <section id="view-plan" class="view">
+      <div class="card">
+        <div class="card-title">Programmer dans Calendrier iOS</div>
+        <p class="helper-text" style="margin-bottom:14px;">
+          Génère un événement <code>.ics</code> avec rappel 5 min avant et le lien de lancement automatique <code>?autostart=1</code>.
+        </p>
+        <form id="plan-form">
+          <div class="form-group">
+            <label for="plan-title">Titre de la tâche</label>
+            <input type="text" id="plan-title" placeholder="Ex : Corriger copies / Préparer cours" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="plan-date">Date</label>
+              <input type="date" id="plan-date" required />
+            </div>
+            <div class="form-group">
+              <label for="plan-time">Heure</label>
+              <input type="time" id="plan-time" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="plan-tag">Catégorie</label>
+              <select id="plan-tag">
+                <option value="Travail">Travail</option>
+                <option value="Révisions">Révisions</option>
+                <option value="Projet perso">Projet perso</option>
+                <option value="Lecture">Lecture</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="plan-count">Nb. Pomodoros</label>
+              <input type="number" id="plan-count" min="1" max="12" value="2" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Ajouter au Calendrier (.ics)</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ONGLET 4 : PARAMÈTRES -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <div class="card-title">Durées &amp; Cycle</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="set-focus">Focus (min)</label>
+            <input type="number" id="set-focus" min="1" max="120" value="25" />
+          </div>
+          <div class="form-group">
+            <label for="set-short">Pause courte (min)</label>
+            <input type="number" id="set-short" min="1" max="60" value="5" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="set-long">Pause longue (min)</label>
+            <input type="number" id="set-long" min="1" max="60" value="15" />
+          </div>
+          <div class="form-group">
+            <label for="set-cycles">Cycles avant longue</label>
+            <input type="number" id="set-cycles" min="1" max="10" value="4" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Comportement &amp; Apparence</div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Thème</div>
+            <div class="setting-sub">Clair, sombre ou automatique (iOS)</div>
+          </div>
+          <select id="set-theme">
+            <option value="auto">Auto</option>
+            <option value="light">Clair</option>
+            <option value="dark">Sombre</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Enchaîner les pauses</div>
+            <div class="setting-sub">Démarre la pause automatiquement</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="set-autobreak" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Garder l'écran allumé</div>
+            <div class="setting-sub">Screen Wake Lock pendant le chrono</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="set-wakelock" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Carillon de fin</div>
+            <div class="setting-sub">Audio doux hors-ligne</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="set-sound" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div style="margin-top:12px;">
+          <button id="btn-test-sound" class="btn btn-secondary btn-sm">🔔 Tester le son</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Synergie iOS (Raccourci)</div>
+        <p class="helper-text">
+          Dans l'app <strong>Raccourcis</strong> sur iPhone, crée un raccourci en 2 actions :<br />
+          1. <em>Définir le mode de concentration</em> « Ne pas déranger » pendant 25 min.<br />
+          2. <em>Ouvrir l'URL</em> : ton lien GitHub Pages suivi de <code>?autostart=1</code>.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Données locales</div>
+        <p class="helper-text" style="margin-bottom:12px;">
+          Exporte ta progression (IndexedDB) pour ne rien perdre si tu changes d'appareil.
+        </p>
+        <div class="btn-row">
+          <button id="btn-export" class="btn btn-secondary btn-sm">⬇️ Exporter JSON</button>
+          <button id="btn-import" class="btn btn-secondary btn-sm">⬆️ Importer JSON</button>
+          <input type="file" id="import-file" accept=".json" hidden />
+        </div>
+      </div>
+    </section>
+
+    <!-- NAVIGATION BASSE -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-view="timer">
+        <span class="nav-icon">⏱️</span>
+        <span>Minuteur</span>
+      </button>
+      <button class="nav-btn" data-view="stats">
+        <span class="nav-icon">🏆</span>
+        <span>Progression</span>
+      </button>
+      <button class="nav-btn" data-view="plan">
+        <span class="nav-icon">📅</span>
+        <span>Planifier</span>
+      </button>
+      <button class="nav-btn" data-view="settings">
+        <span class="nav-icon">⚙️</span>
+        <span>Paramètres</span>
+      </button>
+    </nav>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

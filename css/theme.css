@@ -1,0 +1,61 @@
+/* Variables de thèmes : Clair (défaut) et Sombre */
+:root {
+  --bg: #f6f5f2;
+  --surface: #ffffff;
+  --surface-alt: #efeee9;
+  --text: #1c1c1e;
+  --text-muted: #6e6e73;
+  --border: #e5e4df;
+
+  --accent-focus: #d95f2b;
+  --accent-focus-soft: rgba(217, 95, 43, 0.12);
+  --accent-short: #2e8b67;
+  --accent-short-soft: rgba(46, 139, 103, 0.12);
+  --accent-long: #3569a8;
+  --accent-long-soft: rgba(53, 105, 168, 0.12);
+
+  --accent: var(--accent-focus);
+  --accent-soft: var(--accent-focus-soft);
+
+  --ring-track: #e5e4df;
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  --heat-0: #e9e8e3;
+  --heat-1: #f6c9b3;
+  --heat-2: #ef9c76;
+  --heat-3: #d95f2b;
+  --heat-4: #9e3a12;
+}
+
+[data-theme="dark"] {
+  --bg: #111216;
+  --surface: #1b1d24;
+  --surface-alt: #242731;
+  --text: #f3f4f6;
+  --text-muted: #9ca3af;
+  --border: #2a2e39;
+
+  --accent-focus: #f97316;
+  --accent-focus-soft: rgba(249, 115, 22, 0.16);
+  --accent-short: #34d399;
+  --accent-short-soft: rgba(52, 211, 153, 0.16);
+  --accent-long: #60a5fa;
+  --accent-long-soft: rgba(96, 165, 250, 0.16);
+
+  --ring-track: #2a2e39;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  --heat-0: #232630;
+  --heat-1: #5c2d12;
+  --heat-2: #9a4417;
+  --heat-3: #ea580c;
+  --heat-4: #fdba74;
+}
+
+body[data-phase="short"] {
+  --accent: var(--accent-short);
+  --accent-soft: var(--accent-short-soft);
+}
+
+body[data-phase="long"] {
+  --accent: var(--accent-long);
+  --accent-soft: var(--accent-long-soft);
+}
